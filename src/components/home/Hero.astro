@@ -75,6 +75,10 @@
 </section>
 
 <script>
+  let scanStart: number;
+  let scanEnd: number;
+  let typing: number;
+
   function runPhotoScan() {
     const photo = document.getElementById('id-photo');
     const idLabel = document.getElementById('id-label');
@@ -92,8 +96,8 @@
       photo.classList.add('scan-done');
       idLabel.textContent = 'SYS_OP: CAMILO_01 [OK]';
     } else {
-      setTimeout(() => photo.classList.add('scanning'), 500);
-      setTimeout(() => {
+      scanStart = window.setTimeout(() => photo.classList.add('scanning'), 500);
+      scanEnd = window.setTimeout(() => {
         photo.classList.add('scan-done');
         idLabel.textContent = 'SYS_OP: CAMILO_01 [OK]';
       }, 3100);
@@ -127,9 +131,9 @@
         i++;
         // Variación aleatoria entre 30ms y 80ms para un ritmo natural y fluido
         const delay = Math.random() * 50 + 30;
-        setTimeout(typeChar, delay);
+        typing = window.setTimeout(typeChar, delay);
       } else {
-        setTimeout(() => {
+        typing = window.setTimeout(() => {
           titleContainer.classList.remove('blink-cursor');
           subtitle.classList.remove('opacity-0');
           subtitle.classList.add('blink-cursor');
@@ -138,33 +142,19 @@
     }
     
     // Iniciar con un pequeño retardo para suavizar la carga
-    setTimeout(typeChar, 150);
+    typing = window.setTimeout(typeChar, 150);
   }
 
   // Run on first load
   runPhotoScan();
   runTypewriter();
 
-  // Run on safemode toggle to snap to finished state
-  window.addEventListener('safemodechange', (e: any) => {
-    const photo = document.getElementById('id-photo');
-    const idLabel = document.getElementById('id-label');
-    if (e.detail.active && photo && idLabel) {
-       photo.classList.remove('scanning');
-       photo.classList.add('scan-done');
-       idLabel.textContent = 'SYS_OP: CAMILO_01 [OK]';
-    }
-    
-    if (e.detail.active) {
-       const textEl = document.getElementById('typewriter');
-       const titleContainer = document.getElementById('title-container');
-       const subtitle = document.getElementById('subtitle');
-       if (textEl) textEl.textContent = "Hola, soy Camilo";
-       if (titleContainer) titleContainer.classList.remove('blink-cursor');
-       if (subtitle) {
-         subtitle.classList.remove('opacity-0');
-         subtitle.classList.add('blink-cursor');
-       }
-    }
+  window.addEventListener('safemodechange', () => {
+    if (!document.documentElement.classList.contains('safe-mode')) return;
+    window.clearTimeout(scanStart);
+    window.clearTimeout(scanEnd);
+    window.clearTimeout(typing);
+    runPhotoScan();
+    runTypewriter();
   });
 </script>

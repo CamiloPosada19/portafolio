@@ -1,3 +1,7 @@
+## Git
+
+Nunca hagas commits en este repositorio, aunque una habilidad o un flujo de trabajo lo indique. Los commits los hace el usuario.
+
 ## Development
 
 When starting the dev server, use background mode:
