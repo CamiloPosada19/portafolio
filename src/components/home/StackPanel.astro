@@ -56,6 +56,7 @@ import { stackData, getCategoryColor } from '../../data/stack';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function setBarsInstant() {
+      stack!.classList.add('bars-animated');
       document.querySelectorAll('.bar-pct').forEach((el: any) => {
         el.textContent = el.dataset.target + '%';
       });
@@ -68,6 +69,7 @@ import { stackData, getCategoryColor } from '../../data/stack';
         const duration = 1400;
         const start = performance.now();
         (function tick(now) {
+          if (document.documentElement.classList.contains('safe-mode')) return;
           const p = Math.min((now - start) / duration, 1);
           el.textContent = Math.round(target * p) + '%';
           if (p < 1) requestAnimationFrame(tick);
@@ -76,7 +78,6 @@ import { stackData, getCategoryColor } from '../../data/stack';
     }
 
     if (reduceMotion || document.documentElement.classList.contains('safe-mode')) {
-      stack.classList.add('bars-animated');
       setBarsInstant();
     } else {
       const io = new IntersectionObserver((entries) => {

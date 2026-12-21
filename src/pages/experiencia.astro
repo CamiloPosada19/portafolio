@@ -1,16 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getExperience } from '../data/experience';
 import Layout from '../layouts/Layout.astro';
 import Timeline from '../components/experience/Timeline.astro';
 import TimelineItem from '../components/experience/TimelineItem.astro';
 
-const allExperience = await getCollection('experience');
-
-// Orden manual basado en la línea de tiempo real
-const order = ['cognizant', 'signaturit', 'qaracter', 'inetum', 'gfi'];
-const sortedExperience = allExperience.sort((a, b) => {
-  return order.indexOf(a.id) - order.indexOf(b.id);
-});
+const sortedExperience = await getExperience();
 ---
 
 <Layout title="Experiencia | Camilo Posada">

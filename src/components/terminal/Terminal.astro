@@ -1,0 +1,268 @@
+---
+import { getExperience } from '../../data/experience';
+import { stackData } from '../../data/stack';
+import QualityCheck from '../shared/QualityCheck.astro';
+
+const jobs = await getExperience();
+const groups = { frontend: 'E2E', backend: 'API', ia: 'IA' };
+const shortcuts = {
+  help: 'Ver comandos', whoami: 'Perfil', skills: 'Tecnologías',
+  experience: 'Trayectoria', projects: 'Proyectos', contact: 'Contacto',
+  test: 'QUALITY CHECK · Resultados de Playwright',
+};
+const commands = {
+  ...shortcuts,
+  'safe on': 'Desactivar las animaciones',
+  'safe off': 'Restaurar las animaciones según el dispositivo',
+  clear: 'Limpiar pantalla', exit: 'Cerrar',
+};
+---
+
+<dialog id="terminal" aria-label="Terminal interactiva"
+  class="fixed m-auto w-[94vw] max-w-[940px] overflow-hidden rounded-xl border border-[#3c4945] bg-[#0b0e0e] text-on-surface shadow-2xl">
+  <div class="shell flex h-full flex-col">
+    <header class="flex shrink-0 items-center justify-between border-b border-border-muted bg-[#1e2122] pl-4 pr-1 text-xs">
+      <span class="flex gap-1.5" aria-hidden="true">
+        <span class="size-2 rounded-full bg-primary"></span>
+        <span class="size-2 rounded-full bg-white/25"></span>
+        <span class="size-2 rounded-full bg-white/25"></span>
+      </span>
+      <span class="text-on-surface-variant"><span class="hidden sm:inline">visitante@camilo · </span>~/portfolio</span>
+      <div class="flex items-center">
+        <button type="button" data-clear class="px-2">Limpiar</button>
+        <button type="button" data-close aria-label="Cerrar terminal" class="text-lg">×</button>
+      </div>
+    </header>
+
+    <div role="log" aria-label="Historial de la terminal" tabindex="0"
+      class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 text-[13px] sm:text-sm leading-6 [overflow-wrap:anywhere]">
+      <div class="intro mb-5 flex items-center gap-5">
+        <svg viewBox="0 0 145 76" aria-hidden="true" class="w-16 shrink-0 sm:w-32 fill-primary">
+          <path fill-rule="evenodd" d="M12 4H62V20H21V56H62V72H12V64H4V12H12ZM73 4H125V12H133V39H125V47H90V72H73ZM90 20V31H116V20Z"/>
+          <path class="fill-glitch-cyan" d="M102 60h38v12h-38z"/>
+        </svg>
+        <div>
+          <strong class="font-display text-xl sm:text-2xl">Camilo Posada</strong>
+          <p class="text-glitch-cyan">QA Automation Engineer</p>
+          <p class="location text-on-surface-variant">+8 años · España · Remoto</p>
+        </div>
+      </div>
+      <p>Escribe <span class="text-primary">help</span> para empezar<span class="extra-help"> o pulsa uno de los botones</span>.</p>
+    </div>
+
+    <form class="flex shrink-0 items-center gap-2 border-y border-border-muted bg-[#121718] px-3 py-1 sm:px-5 sm:py-2 focus-within:border-primary/50">
+      <span class="text-sm" aria-hidden="true"><span class="hidden sm:inline text-primary">visitante</span><span class="text-glitch-cyan"> ~ </span>$</span>
+      <input aria-label="Comando" autofocus autocomplete="off" spellcheck="false" autocapitalize="off"
+        maxlength="128" placeholder="Escribe un comando…" class="min-w-0 flex-1 py-2 text-base caret-primary outline-none" />
+      <button aria-label="Ejecutar comando" class="rounded-md bg-primary font-bold text-black">↵</button>
+    </form>
+
+    <div role="group" aria-label="Comandos rápidos" class="shortcuts flex shrink-0 flex-wrap gap-2 bg-surface px-3 py-2 sm:px-5">
+      {Object.keys(shortcuts).map(name => (
+        <button type="button" data-command={name}
+          class="shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-white/5 px-3 text-xs text-glitch-cyan hover:border-primary hover:text-primary">
+          {name}
+        </button>
+      ))}
+    </div>
+    <p class="tips hidden sm:flex justify-between bg-surface px-5 pb-3 text-[11px] uppercase tracking-wider text-on-surface-variant">
+      <span>↑ ↓ Historial · Tab Autocompletar</span><span>Esc Cerrar</span>
+    </p>
+  </div>
+
+  <template data-entry>
+    <article class="mt-4">
+      <p><span class="text-primary">visitante</span> <span class="text-glitch-cyan">~/portfolio</span> $ <strong></strong></p>
+      <div class="mt-1 text-on-surface-variant"></div>
+    </article>
+  </template>
+  <template data-response="help">
+    {Object.entries(commands).map(([name, description]) => (
+      <p><span class="inline-block w-28 text-primary">{name}</span> {description}</p>
+    ))}
+  </template>
+  <template data-response="whoami">
+    <p>Soy Camilo Posada, QA Automation Engineer. Automatizo pruebas E2E y de API e integro IA en el ciclo de pruebas.</p>
+    <p>España · Remoto · Español e inglés</p>
+  </template>
+  <template data-response="skills">
+    {Object.entries(groups).map(([group, label]) => (
+      <p><span class="inline-block w-14 text-glitch-cyan">{label}</span>
+        {stackData.filter(skill => skill.categories.includes(group)).map(skill => skill.name).join(', ')}</p>
+    ))}
+    <p><span class="inline-block w-14 text-glitch-cyan">CI/CD</span>GitHub Actions</p>
+  </template>
+  <template data-response="experience">
+    {jobs.map(({ data }) => (
+      <p class="mb-2 sm:mb-0"><span class="block sm:inline-block sm:w-64">{data.startDate} – {data.endDate}</span>
+        <strong class="text-on-surface">{data.company}</strong> · {data.title}</p>
+    ))}
+  </template>
+  <template data-response="projects">
+    <p>Portafolio QA · Astro, Playwright y GitHub Actions</p>
+    <a href="https://github.com/CamiloPosada19" target="_blank" rel="noopener noreferrer">Ver proyectos en GitHub ↗</a>
+  </template>
+  <template data-response="contact">
+    <a href="mailto:camilo.posada.acosta@gmail.com">Email</a> ·
+    <a href="https://www.linkedin.com/in/camiloposadaacosta" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+  </template>
+  <template data-response="test">
+    <p class="mb-2">Última ejecución de Playwright publicada en GitHub Pages</p>
+    <QualityCheck />
+  </template>
+</dialog>
+
+<script>
+  import { initCommands } from './terminal';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#terminal')!;
+  initCommands(dialog);
+  const trigger = document.querySelector<HTMLButtonElement>('#terminal-trigger')!;
+  const log = dialog.querySelector<HTMLElement>('[role="log"]')!;
+  const viewport = window.visualViewport;
+  const hint = document.getElementById('terminal-hint')!;
+  let previewHint = new URLSearchParams(location.search).get('aviso') === 'terminal';
+  let hintTimer: number | undefined;
+
+  function hideHint() {
+    previewHint = false;
+    window.clearTimeout(hintTimer);
+    hint.hidden = true;
+  }
+
+  function showHint() {
+    if (dialog.open || document.hidden) return;
+    window.clearTimeout(hintTimer);
+    hint.hidden = false;
+    if (!previewHint) hintTimer = window.setTimeout(hideHint, 4000);
+  }
+
+  function introduceTerminal() {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', introduceTerminal);
+    try {
+      const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+      if (!previewHint && navigation?.type !== 'reload' && sessionStorage.getItem('terminal-hint-seen')) return;
+      sessionStorage.setItem('terminal-hint-seen', '1');
+    } catch {
+      // Sin almacenamiento, el aviso sigue disponible en cada carga.
+    }
+    showHint();
+  }
+
+  document.addEventListener('visibilitychange', introduceTerminal);
+  introduceTerminal();
+  trigger.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showHint();
+  });
+  trigger.addEventListener('pointerleave', () => {
+    if (!previewHint) hideHint();
+  });
+  trigger.addEventListener('focus', () => {
+    if (trigger.matches(':focus-visible')) showHint();
+  });
+  trigger.addEventListener('blur', hideHint);
+  document.getElementById('mobile-menu-btn')?.addEventListener('click', hideHint);
+  window.addEventListener('pagehide', hideHint);
+
+  // El teclado virtual puede reducir solo la ventana visual, especialmente en iOS.
+  function fitViewport() {
+    if (!viewport) return;
+    // Mantener la última respuesta visible sin interrumpir la lectura del historial.
+    const atEnd = log.querySelector('article') && log.scrollHeight - log.clientHeight - log.scrollTop <= 1;
+    dialog.style.setProperty('--visible-height', viewport.height + 'px');
+    dialog.style.top = viewport.offsetTop + 'px';
+    if (atEnd && dialog.open) log.scrollTop = log.scrollHeight;
+  }
+
+  function toggle() {
+    if (dialog.open) {
+      dialog.close();
+      return;
+    }
+    hideHint();
+    fitViewport();
+    viewport?.addEventListener('resize', fitViewport);
+    viewport?.addEventListener('scroll', fitViewport);
+    dialog.showModal();
+  }
+
+  trigger.addEventListener('click', toggle);
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (!event.repeat) toggle();
+    }
+  });
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    hideHint();
+    viewport?.removeEventListener('resize', fitViewport);
+    viewport?.removeEventListener('scroll', fitViewport);
+  });
+</script>
+
+<style>
+  :global(html:has(#terminal[open])) { overflow: hidden; }
+
+  dialog {
+    --visible-height: 100dvh;
+    height: min(640px, var(--visible-height) - 24px);
+    max-height: none;
+    bottom: auto;
+    margin-top: max(12px, (var(--visible-height) - 640px) / 2);
+    container-type: size;
+  }
+
+  dialog[open] { animation: appear 180ms ease-out; }
+  dialog::backdrop { background: #030706b8; backdrop-filter: blur(6px); }
+  @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+
+  button {
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.2); }
+  button:focus-visible { outline: 2px solid var(--color-glitch-cyan); outline-offset: -2px; }
+  a { color: var(--color-glitch-cyan); text-decoration: underline; }
+  @container (height < 480px) {
+    .tips { display: none; }
+    [role="log"] { padding-block: 8px; }
+    .intro { margin-bottom: 6px; gap: 12px; }
+    .intro svg { width: 52px; }
+    .intro strong { font-size: 18px; line-height: 1.25; }
+    .location, .extra-help { display: none; }
+  }
+  @container (width < 560px) and (height >= 300px) {
+    .shortcuts {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 6px;
+      padding: 6px 10px;
+    }
+    .shortcuts button { grid-column: span 4; padding-inline: 0; }
+    .shortcuts [data-command="help"] { grid-column: span 2; }
+    .shortcuts :is([data-command="whoami"], [data-command="skills"]) { grid-column: span 3; }
+  }
+  @container (height < 300px) {
+    .shortcuts {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: 12px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      padding-block: 6px;
+    }
+    .shortcuts button { scroll-snap-align: start; }
+  }
+  @container (height < 260px) {
+    .shortcuts { display: none; }
+    [role="log"] { padding-block: 4px; }
+    form { padding-block: 0; }
+  }
+</style>

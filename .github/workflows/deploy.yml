@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [ main ]
+  schedule:
+    - cron: '15 9 * * 1'
+      timezone: 'Europe/Madrid'
   workflow_dispatch:
 
 permissions:
@@ -47,10 +50,11 @@ jobs:
         if: always()
         run: |
           mkdir -p dist/reporte
-          cp -r playwright-report/* dist/reporte/ || true
+          cp -R playwright-report/. dist/reporte/
+          test -s dist/reporte/index.html
           
       - name: Upload artifact
-        if: always()
+        if: ${{ !cancelled() && hashFiles('dist/reporte/index.html') != '' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

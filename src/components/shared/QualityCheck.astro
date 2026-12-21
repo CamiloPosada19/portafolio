@@ -1,0 +1,18 @@
+---
+// El informe se publica en Pages después de compilar el sitio.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const reportUrl = new URL(`${base}reporte/`, Astro.site);
+---
+
+<a
+  href={reportUrl.href}
+  target="_blank"
+  rel="noopener noreferrer"
+  title="Ver los resultados de Playwright en una pestaña nueva"
+  class="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-md border border-primary/50 bg-primary/5 px-2 text-[11px] font-bold text-primary hover:bg-primary/15 focus-visible:outline-primary sm:gap-2 sm:px-3 sm:text-xs sm:tracking-wider"
+>
+  QUALITY CHECK
+  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M3 13 13 3M4 3h9v9" />
+  </svg>
+</a>

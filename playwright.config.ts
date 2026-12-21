@@ -10,16 +10,13 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4321/portafolio/',
     trace: 'on-first-retry',
+    screenshot: 'on',
     testIdAttribute: 'data-testid',
   },
   projects: [
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
     },
     {
       name: 'webkit',

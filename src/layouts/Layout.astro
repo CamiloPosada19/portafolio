@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Navbar from '../components/shared/Navbar.astro';
 import Footer from '../components/shared/Footer.astro';
+import Terminal from '../components/terminal/Terminal.astro';
 
 interface Props {
   title: string;
@@ -49,28 +50,7 @@ const { title } = Astro.props;
     <Navbar />
     <slot />
     <Footer />
-
-    <script>
-      const toggle = document.getElementById('safe-mode-toggle');
-      if (toggle) {
-        // Init toggle state from class
-        const isActive = document.documentElement.classList.contains('safe-mode');
-        toggle.textContent = isActive ? 'safe_mode: on' : 'safe_mode: off';
-        toggle.setAttribute('aria-pressed', isActive.toString());
-
-        toggle.addEventListener('click', () => {
-          const active = document.documentElement.classList.toggle('safe-mode');
-          toggle.textContent = active ? 'safe_mode: on' : 'safe_mode: off';
-          toggle.setAttribute('aria-pressed', active.toString());
-          localStorage.setItem('safeMode', active.toString());
-          
-          // Track safe mode toggle if Mixpanel is available
-          if (window.mixpanel && window.mixpanel.track) {
-            window.mixpanel.track('Safe Mode Toggled', { 'is_active': active });
-          }
-        });
-      }
-    </script>
+    <Terminal />
 
     <script define:vars={{ mixpanelToken: import.meta.env.PUBLIC_MIXPANEL_TOKEN }}>
       if (mixpanelToken && window.mixpanel) {
@@ -85,6 +65,10 @@ const { title } = Astro.props;
         mixpanel.people.set_once({
           "First Seen Date": new Date().toISOString(),
           "Visitor Type": "Anonymous Portfolio Visitor"
+        });
+
+        window.addEventListener('safemodechange', (event) => {
+          mixpanel.track('Safe Mode Toggled', { is_active: event.detail.active });
         });
 
         // Global click listener for data-track attributes
